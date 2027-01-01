@@ -261,4 +261,4 @@ if(!window.CAP)addEventListener('resize',async()=>{if(!gfx)return;const k=key();
 $('go').onclick=play;$('re').onclick=play;$('ct').onclick=()=>pause(false);$('bp').onclick=()=>pause();$('bs').onclick=()=>{on=!on;audio();if(snd){snd.on=on;snd.m.gain.value=on?.85:0;}$('bs').classList.toggle('off',!on);};
 document.fonts&&document.fonts.load('40px Jua',TX.t);boot();
 </script>
-</body></html>
+<script>if(/[?&]en/.test(location.search)||(!/[?&]ko/.test(location.search)&&!/^ko/i.test(navigator.language||'ko')))document.querySelectorAll('.yl').forEach(a=>{a.textContent='All games';a.href='../en/'})</script></body></html>
