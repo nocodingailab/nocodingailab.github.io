@@ -3,7 +3,7 @@
 <head><script>if(/[?&]en/.test(location.search))try{localStorage.setItem('goodshot.lang','en')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>굿샷! 그린 파티 v5.1</title>
+<title>굿샷! 그린 파티 v5.2</title>
 <meta name="claude:search" content="굿샷! 그린 파티는 브라우저에서 하는 3D 골프 게임이다. 머리가 큰 만화풍 골퍼를 골라 3클릭 샷 게이지로 숲, 바다, 협곡, 단풍 산의 네 골프장(각 18홀)을 9홀이나 18홀로 돌며 CPU 라이벌과 타수를 겨룬다. 바람, 그린 경사, 스핀, 캐디 조언, 클럽과 공 선택이 있다. 캐주얼 골프, 아케이드 골프 게임.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +53,7 @@ button{font-family:inherit;color:var(--tx);cursor:pointer}
 @media (max-width:760px){#optCourse{grid-template-columns:repeat(2,1fr)}#optCourse .opt img{aspect-ratio:2/1}#title{background:rgba(6,14,18,.5);align-items:flex-start}#logo{position:static}#title{flex-direction:column}#setup{margin:10px auto}}
 </style>
 <div id="title" class="hide">
-  <div id="logo"><span id="logoName">굿샷! <b>그린 파티</b></span><small>4 COURSES · 72 HOLES · v5.1</small></div>
+  <div id="logo"><span id="logoName">굿샷! <b>그린 파티</b></span><small>4 COURSES · 72 HOLES · v5.2</small></div>
   <div id="setup" class="glass">
     <h3>LANGUAGE</h3><div id="langs"></div>
     <h3>COURSE</h3><div class="opts" id="optCourse"></div>
@@ -183,6 +183,7 @@ button{font-family:inherit;color:var(--tx);cursor:pointer}
 #cardIn table.half{margin:2px 0 8px;font-size:17px}#cardIn table.half td,#cardIn table.half th{padding:4px 2px}#cardIn td.tot{white-space:nowrap}
 @media (max-width:560px){#cardIn{padding:14px 10px}#cardIn table,#cardIn table.half{font-size:15px}#cardIn th{font-size:12px}#cardIn td.nm{font-size:11.5px;max-width:64px;overflow:hidden;text-overflow:ellipsis}}
 #cardBtn{font-size:17px;font-weight:900;padding:11px 44px;border:0;border-radius:11px;background:linear-gradient(#ffc23f,#ff9d12);color:#1b1305}
+#caddie,#btns{transition:opacity .2s,visibility .2s}#hud.cupv #caddie,#hud.cupv #btns{opacity:0;visibility:hidden;pointer-events:none}
 #title,#title *{touch-action:pan-y}
 @media (max-width:760px){#title{justify-content:flex-start;padding-bottom:0}#setup{flex:none;margin-bottom:18px}#go{bottom:0}}
 @media (max-width:430px){#btnShot{font-size:16px;padding:12px 14px;min-width:0}#clubName{font-size:24px}}
@@ -8927,7 +8928,7 @@ var Ua=Math.PI/180,
   }
  }};
 var _g=s=>ce("ch")[s.id][0],
- Ow="v5.1",
+ Ow="v5.2",
  Ba=(s,e=20)=>{
  let t=s*En;
  return(t<e?t.toFixed(1):Math.round(t))+"m"
@@ -9529,6 +9530,11 @@ function gd(s){
   Ag(),
   yd(),
   ty()
+}
+/* while the camera looks into the hole, the caddie note and the side buttons step aside */
+function cupView(){
+ let d=A.shot,v=!!(d&&d.cupCut&&(A.mode==="ball"||A.mode==="rest"&&!A.react));
+ v!==A.cupV&&(A.cupV=v,ne("hud").classList.toggle("cupv",v))
 }
 function Ag(){
  let s=A.H,
@@ -10320,7 +10326,7 @@ function ay(s){
   let c=Math.max(1,Zt.position.distanceTo(l.position)/11*(Zt.fov/42));
   l.scale.setScalar(l.position.y<e.h(e.pin.x,e.pin.z)&&rn(l.position,e.pin)<CUP_R?1:c),
   shadeBall(e,l)
- }),Qt.pole&&(Qt.pole.visible=Qt.flag.visible=!A.cupCam),Om(e,A.time,s,a||A.cam.l,o),tr){
+ }),Qt.pole&&(Qt.pole.visible=Qt.flag.visible=!A.cupCam),cupView(),Om(e,A.time,s,a||A.cam.l,o),tr){
   tr.t+=s;
   let l=_h.attributes.position.array,
    c=tr.v;
