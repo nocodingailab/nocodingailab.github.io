@@ -3,7 +3,7 @@
 <head><script>if(/[?&]en/.test(location.search))try{localStorage.setItem('goodshot.lang','en')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>굿샷! 그린 파티 v5.2</title>
+<title>굿샷! 그린 파티 v5.3</title>
 <meta name="claude:search" content="굿샷! 그린 파티는 브라우저에서 하는 3D 골프 게임이다. 머리가 큰 만화풍 골퍼를 골라 3클릭 샷 게이지로 숲, 바다, 협곡, 단풍 산의 네 골프장(각 18홀)을 9홀이나 18홀로 돌며 CPU 라이벌과 타수를 겨룬다. 바람, 그린 경사, 스핀, 캐디 조언, 클럽과 공 선택이 있다. 캐주얼 골프, 아케이드 골프 게임.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +53,7 @@ button{font-family:inherit;color:var(--tx);cursor:pointer}
 @media (max-width:760px){#optCourse{grid-template-columns:repeat(2,1fr)}#optCourse .opt img{aspect-ratio:2/1}#title{background:rgba(6,14,18,.5);align-items:flex-start}#logo{position:static}#title{flex-direction:column}#setup{margin:10px auto}}
 </style>
 <div id="title" class="hide">
-  <div id="logo"><span id="logoName">굿샷! <b>그린 파티</b></span><small>4 COURSES · 72 HOLES · v5.2</small></div>
+  <div id="logo"><span id="logoName">굿샷! <b>그린 파티</b></span><small>4 COURSES · 72 HOLES · v5.3</small></div>
   <div id="setup" class="glass">
     <h3>LANGUAGE</h3><div id="langs"></div>
     <h3>COURSE</h3><div class="opts" id="optCourse"></div>
@@ -183,7 +183,7 @@ button{font-family:inherit;color:var(--tx);cursor:pointer}
 #cardIn table.half{margin:2px 0 8px;font-size:17px}#cardIn table.half td,#cardIn table.half th{padding:4px 2px}#cardIn td.tot{white-space:nowrap}
 @media (max-width:560px){#cardIn{padding:14px 10px}#cardIn table,#cardIn table.half{font-size:15px}#cardIn th{font-size:12px}#cardIn td.nm{font-size:11.5px;max-width:64px;overflow:hidden;text-overflow:ellipsis}}
 #cardBtn{font-size:17px;font-weight:900;padding:11px 44px;border:0;border-radius:11px;background:linear-gradient(#ffc23f,#ff9d12);color:#1b1305}
-#caddie,#btns{transition:opacity .2s,visibility .2s}#hud.cupv #caddie,#hud.cupv #btns{opacity:0;visibility:hidden;pointer-events:none}
+#caddie,#btns{transition:opacity .2s,visibility .2s}#bottom{transition:opacity .2s}#hud.cupv #bottom{opacity:0!important;pointer-events:none}#hud.cupv #caddie,#hud.cupv #btns{opacity:0;visibility:hidden;pointer-events:none}
 #title,#title *{touch-action:pan-y}
 @media (max-width:760px){#title{justify-content:flex-start;padding-bottom:0}#setup{flex:none;margin-bottom:18px}#go{bottom:0}}
 @media (max-width:430px){#btnShot{font-size:16px;padding:12px 14px;min-width:0}#clubName{font-size:24px}}
@@ -8928,7 +8928,7 @@ var Ua=Math.PI/180,
   }
  }};
 var _g=s=>ce("ch")[s.id][0],
- Ow="v5.2",
+ Ow="v5.3",
  Ba=(s,e=20)=>{
  let t=s*En;
  return(t<e?t.toFixed(1):Math.round(t))+"m"
@@ -9531,9 +9531,72 @@ function gd(s){
   yd(),
   ty()
 }
+/* The whole putt is known once it is struck, so the camera path is laid out ahead of the ball:
+   it starts from the view the player aimed with, rolls along behind the ball, rises as the hole comes near
+   and is already still, looking into the cup, when the ball drops. No cuts. */
+function puttPath(d,prev,y){
+ let e=A.H,pin=e.pin,rec=d.r.rec,N=rec.length/3,gy=e.h(pin.x,pin.z),bx=prev.x-pin.x,bz=prev.z-pin.z,D0=Math.hypot(bx,bz)||1;
+ bx/=D0,bz/=D0;
+ let F=n=>Math.hypot(rec[n*3]-pin.x,rec[n*3+2]-pin.z),near=N-1,best=1e9,holed=d.r.drop!=null&&d.r.result==="holed",tall=Zt.aspect<1;
+ if(holed)near=d.r.drop;
+ else for(let n=0;n<N;n++){let f=F(n);if(f<best)best=f,near=n;else if(f>best+.3)break}
+ let pre=Math.round(y*120),M=N+pre,cl=n=>et(n,0,N-1),W7=7,W16=16,
+  S5=x=>(x=et(x,0,1),x*x*x*(x*(x*6-15)+10)),
+  blur=(a,w)=>{
+   /* three running averages make a soft, symmetric blur */
+   let b=a;
+   for(let k=0;k<3;k++){
+    let c=new Float32Array(M),sum=0;
+    for(let j=-w;j<=w;j++)sum+=b[et(j,0,M-1)];
+    for(let j=0;j<M;j++)c[j]=sum/(2*w+1),sum+=b[Math.min(M-1,j+w+1)]-b[Math.max(0,j-w)];
+    b=c
+   }
+   return b
+  },
+  Q=f=>{let x=et((f-.1)/6.5,0,1);return x*(2-x)},
+  gr=A.players[A.cur].g.root.position,side=(gr.x-prev.x)*-bz+(gr.z-prev.z)*bx>0?-1:1,
+  ch=()=>new Float32Array(M),tr=[ch(),ch(),ch(),ch(),ch(),ch(),ch()],nx=rec[near*3],nz=rec[near*3+2];
+ for(let j=0;j<M;j++){
+  let n=j-pre,q=Q(F(cl(n)));
+  holed&&n>=near&&(q=0);
+  /* close to the hole the camera runs a little ahead, so that it has settled when the ball arrives */
+  let m=cl(Math.round(n+22*(1-q))),b=holed?Math.min(m,near):Math.min(m,near),x=rec[b*3],z=rec[b*3+2],f=F(b);
+  holed&&m>=near&&(x=pin.x,z=pin.z,f=0);
+  q=Q(f);
+  let B=.4+2.7*q,U=1.95-.65*q,pit=-Math.atan2(U,B)+.13*jn(0,1,q*1.6)+.035*(1-q),h=yt(gy,e.h(x,z),jn(.2,1.5,f)),up=0,wide=0;
+  if(!holed&&m>near){
+   /* rolled past: lift gently and keep both the ball and the hole in view */
+   let dx=rec[m*3]-nx,dz=rec[m*3+2]-nz,g=Math.hypot(dx,dz)||1e-6,sh=(g-2.1*(1-Math.exp(-g/3.8)))/g;
+   x+=dx*sh,z+=dz*sh,up=7*(1-Math.exp(-g/3.8)),wide=12*(1-Math.exp(-g/2))
+  }
+  /* swing out a little to pass beside the golfer, never through */
+  let al=D0-((x-pin.x)*bx+(z-pin.z)*bz)-B,sd=side*((tall?.95:1.15)*jn(-3,-1.5,al)*(1-jn(.5,3,al))*jn(.05,.3,q)+.2*q);
+  tr[0][j]=x+bx*B-bz*sd,tr[1][j]=h+U+up,tr[2][j]=z+bz*B+bx*sd,tr[3][j]=pit,tr[4][j]=Math.min(42,30+12*q+wide),tr[5][j]=1-q,tr[6][j]=Math.atan2(sd,B+.5)
+ }
+ let so=tr.map(a=>blur(a,W16)),sh=holed?tr.map(a=>blur(a,W7)):so,
+  c0=A.cam.p.clone(),l0=A.cam.l.clone().sub(c0),yaw0=Math.atan2(l0.x,-l0.z),pit0=Math.atan2(l0.y,Math.hypot(l0.x,l0.z)),fov0=A.cam.fov,
+  yaw=Math.atan2(-bx,bz),dy=yaw0-yaw-so[6][0],
+  far=Math.hypot(c0.x-so[0][0],c0.y-so[1][0],c0.z-so[2][0])>7,
+  off=[c0.x,c0.y,c0.z,pit0,fov0].map((v,k)=>v-so[k][0]),T0=Math.min(190,Math.max(100,near+pre-24));
+ dy-=6.283185307*Math.round(dy/6.283185307);
+ return d.cam={pre,at(n,cam){
+  let j=et(n+pre,0,M-1),a=Math.floor(j),b=Math.min(M-1,a+1),k=j-a,mix=jn(near-150,near-50,n),s=far?0:1-S5((n+pre)/T0),
+   v=tr.map((_,c)=>{let u=so[c][a]+(so[c][b]-so[c][a])*k,w=sh[c][a]+(sh[c][b]-sh[c][a])*k;return u+(w-u)*mix+(c<5?off[c]*s:0)}),
+   yw=yaw+dy*s+v[6],cp=Math.cos(v[3]);
+  cam.p.set(v[0],v[1],v[2]),cam.l.set(v[0]+Math.sin(yw)*cp*2,v[1]+Math.sin(v[3])*2,v[2]-Math.cos(yw)*cp*2);
+  cam.fov=v[4],d.w=v[5]*(1-s)
+ }}
+}
+/* the flag fades away as the camera comes over the hole */
+function flagFade(){
+ let d=A.shot,k=d&&d.wasPutt&&d.w!=null&&(A.mode==="swing"||A.mode==="ball"||A.mode==="rest")?1-jn(.25,.7,d.w):1;
+ if(Qt.pole.userData.k===k&&Qt.pole.userData.h===A.H)return;
+ Qt.pole.userData.k=k,Qt.pole.userData.h=A.H;
+ for(let r of[Qt.pole,Qt.flag])r.visible=k>.01,r.traverse(q=>{if(q.material)for(let m of[].concat(q.material))m.userData.tr===void 0&&(m.userData.tr=m.transparent),m.transparent=m.userData.tr||k<1,m.opacity=k})
+}
 /* while the camera looks into the hole, the caddie note and the side buttons step aside */
 function cupView(){
- let d=A.shot,v=!!(d&&d.cupCut&&(A.mode==="ball"||A.mode==="rest"&&!A.react));
+ let d=A.shot,v=!!(d&&(d.cupCut||d.wasPutt)&&(A.mode==="ball"||A.mode==="rest"&&!A.react));
  v!==A.cupV&&(A.cupV=v,ne("hud").classList.toggle("cupv",v))
 }
 function Ag(){
@@ -10071,7 +10134,7 @@ function ay(s){
   else if(A.mode==="swing"||A.mode==="ball"){
    let d=A.shot,
     _=d.wasPutt&&!l.cpu,
-    y=d.wasPutt?_?.62:.3:.27,
+    y=d.wasPutt?.62:.27,
     v=d.power,
     C=d.wasPutt?3:2+(.45+.55*v);
    if(d.wasPutt){
@@ -10090,11 +10153,16 @@ function ay(s){
      c.u=2+b*(1-Math.exp(-E/M))-.05*v*jn(.5,1.4,E)*(1-Math.cos(Math.min(E,3)*1.2))*.5
     }
    }
-   if(t=A.cam.p.clone(),n=A.cam.l.clone(),i=.01,_&&(A.mode==="swing"||d.i<26)&&(d.pc||(d.pc=!0,A.cut=!0),t=mt(l.pos.x+p.x*1.75+f.x*.25,m+.32,l.pos.z+p.z*1.75+f.z*.25),n=mt(l.pos.x+f.x*.12,m+.1,l.pos.z+f.z*.12),i=8,r=26,o=5),!d.launched&&A.t>=y){
+   if(d.wasPutt&&!d.launched){
+    d.cam||(d.r0=Zs(e,l.pos,d.o),d.r=d.r0,puttPath(d,l.pos,y),d.r=null);
+    d.sl0=rn(l.pos,e.pin)<1.6?.7:1,
+     d.cam.at(Math.min(0,(A.t-y)*120*d.sl0),A.cam)
+   }
+   if(t=A.cam.p.clone(),n=A.cam.l.clone(),i=.01,r=A.cam.fov,!1&&(d.pc||(d.pc=!0,A.cut=!0),t=mt(l.pos.x+p.x*1.75+f.x*.25,m+.32,l.pos.z+p.z*1.75+f.z*.25),n=mt(l.pos.x+f.x*.12,m+.1,l.pos.z+f.z*.12),i=8,r=26,o=5),!d.launched&&A.t>=y){
     d.launched=!0,
-     d.r=Zs(e,l.pos,d.o),
+     d.r=d.r0||Zs(e,l.pos,d.o),
      l.strokes++,
-     d.i=0,
+     d.i=d.wasPutt?(A.t-y-s)*120*d.sl0:0,
      A.mode="ball",
      A.fd=null;
     let T=d.r.rec,
@@ -10124,10 +10192,10 @@ function ay(s){
    }
    if(A.mode==="ball"){
     d.tt=(d.tt||0)+s;
-    let T=(l.cpu?A.keys[" "]?5:1.4:1)*(!d.wasPutt&&d.tt<.16?.22:1),
+    let T=(l.cpu?A.keys[" "]?5:d.wasPutt?1:1.4:1)*(!d.wasPutt&&d.tt<.16?.22:1),
      S=ti[A.cur].position,
      E=Math.hypot(S.x-e.pin.x,S.z-e.pin.z),
-     b=d.cupCut?A.keys[" "]?1:.7:d.wasPutt&&E<1.6&&d.i>20&&!A.keys[" "]?.5:_&&d.i<26?.4:1;
+     b=d.cupCut||d.wasPutt&&E<1.6?A.keys[" "]?1:.7:1;
     d.sl=d.sl===void 0||d.cupCut?b:yt(d.sl,b,1-Math.exp(-s*5));
     let M=d.sl;
     d.i+=s*120*T*M;
@@ -10231,7 +10299,8 @@ function ay(s){
      d.i<3&&(A.fd={x:Math.sin(d.o.ang),z:-Math.cos(d.o.ang)});
     let de=e.h(L.x,L.z),
      Me=L.y-de;
-    if(d.wasPutt&&F<2.6||d.r.result==="holed"&&F<5&&Me<1.5)d.cupCut||(d.cupCut=!0,A.cut=!0,A.cupCam=d.wasPutt),
+    if(d.wasPutt)d.cam.at(d.i,A.cam),t=A.cam.p.clone(),n=A.cam.l.clone(),i=1e3,r=A.cam.fov,o=8;
+    else if(d.r.result==="holed"&&F<5&&Me<1.5)d.cupCut||(d.cupCut=!0,A.cut=!0,A.cupCam=d.wasPutt),
      [t,n]=W_(A.prev),
      i=6,
      r=30,
@@ -10278,7 +10347,7 @@ function ay(s){
    }
   }
   else if(A.mode==="rest"){
-   if(t=A.cam.p.clone(),n=A.cam.l.clone(),i=.01,a=mt(l.pos.x,e.h(l.pos.x,l.pos.z),l.pos.z),o=26,l.holed&&A.shot&&A.shot.r.result==="holed"&&A.t<A.hold)[t,n]=W_(A.prev),
+   if(t=A.cam.p.clone(),n=A.cam.l.clone(),i=.01,a=mt(l.pos.x,e.h(l.pos.x,l.pos.z),l.pos.z),o=26,A.shot&&A.shot.wasPutt&&(r=A.cam.fov),l.holed&&A.shot&&A.shot.r.result==="holed"&&!A.shot.wasPutt&&A.t<A.hold)[t,n]=W_(A.prev),
     i=6,
     r=28,
     a=mt(e.pin.x,e.h(e.pin.x,e.pin.z),e.pin.z),
@@ -10326,7 +10395,7 @@ function ay(s){
   let c=Math.max(1,Zt.position.distanceTo(l.position)/11*(Zt.fov/42));
   l.scale.setScalar(l.position.y<e.h(e.pin.x,e.pin.z)&&rn(l.position,e.pin)<CUP_R?1:c),
   shadeBall(e,l)
- }),Qt.pole&&(Qt.pole.visible=Qt.flag.visible=!A.cupCam),cupView(),Om(e,A.time,s,a||A.cam.l,o),tr){
+ }),Qt.pole&&flagFade(),cupView(),Om(e,A.time,s,a||A.cam.l,o),tr){
   tr.t+=s;
   let l=_h.attributes.position.array,
    c=tr.v;
