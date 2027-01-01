@@ -24,8 +24,8 @@ class Game{
   this.items=[];this.q=[];this.t0=this.t;this.balls=[this.nb()];this.fire=0;this.wide=0;this.combo=0;this.idle=0;this.state='ready';this.wait=0;this.total=B.length;this.gauge=this.gauge||0;this.done=0;
   if(this.lv>0||!this.auto)this.ui.pop(`${this.lv+1}. ${L.n}`,'lv');this.ui.hud(this);}
  nb(){return{x:this.px||0,y:this.l.pad+.55,vx:0,vy:0,st:1,off:(rnd()-.5)*.4,tr:[]};}
- pw(){return(this.key=='L'?1.6:1.28)*(1+.55*this.wk||1);}
- spd(){return this.l.speed*(1+Math.min(.45,this.lv*.05))*(1+.18*(1-this.b.length/this.total));}
+ pw(){return(this.key=='L'?(this.auto?1.6:2.2):(this.auto?1.28:1.6))*(1+.55*this.wk||1);}
+ spd(){return(this.auto?this.l.speed:(this.key=='L'?9.4:8.8))*(1+Math.min(.45,this.lv*.05))*(1+(this.auto?.18:.12)*(1-this.b.length/this.total));}
  launch(){for(const b of this.balls)if(b.st){b.st=0;const a=.35*(b.off>0?1:-1)+b.off*.5;const s=this.spd();b.vx=Math.sin(a)*s;b.vy=Math.cos(a)*s;this.s('pad',{x:b.x/this.l.W});}this.state='play';}
  hit(b,x,y,ang,pw,from){if(!b.on)return;
   b.hp--;this.idle=0;if(b.hp>0){b.cr=1;b.gl=.7;this.s('crack',{x:b.x/this.l.W,n:this.combo});this.dust(b,8,.5);return;}
@@ -53,6 +53,7 @@ class Game{
  aim(){let b=null,m=1e9;for(const o of this.balls)if(!o.st&&o.vy<0){const t=(o.y-this.l.pad)/-o.vy;if(t<m){m=t;b=o;}}if(!b)return;let x=b.x+b.vx*m;const W=this.l.W-this.l.r;for(let i=0;i<4;i++){if(x>W)x=2*W-x;if(x<-W)x=-2*W-x;}
   if(this.ab!==b||this.abv!==b.vx){this.ab=b;this.abv=b.vx;const tg=this.b.filter(o=>o.ty==1||o.ty==2);const T=(tg.length?tg:this.b)[rnd()*(tg.length||this.b.length)|0];this.ao=T?Math.max(-.8,Math.min(.8,Math.atan2(T.x-x,T.y-this.l.pad)/1.02)):0;}
   this.tx=x-this.ao*this.pw();}
+ land(){let b=null,m=1e9;const l=this.l;for(const o of this.balls)if(!o.st&&o.vy<0&&o.y>l.pad){const t=(o.y-l.pad-.27-l.r)/-o.vy;if(t<m){m=t;b=o;}}if(!b||b.y>this.low)return null;let x=b.x+b.vx*m;const W=l.W-l.r;for(let i=0;i<4;i++){if(x>W)x=2*W-x;if(x<-W)x=-2*W-x;}return[x,m];}
  step(dt){// dt: 실제 흐른 시간
   const l=this.l;this.rt=(this.rt||0)+dt;this.sh*=Math.exp(-dt*7);this.fl*=Math.exp(-dt*4.2);if(this.stop>0){this.stop-=dt;dt*=.06;}
   let ts=1;if(this.slow>0){this.slow-=dt;ts=.28;}else if(this.q.length>7)ts=.62;this.ts+=(ts-this.ts)*Math.min(1,dt*12);dt*=this.ts;this.t+=dt;
@@ -78,7 +79,7 @@ class Game{
  }
  mv(b,dt,pw){const l=this.l,r=l.r*(this.fire>0?1.25:1);b.x+=b.vx*dt;b.y+=b.vy*dt;
   if(b.x>l.W-r&&b.vx>0||b.x<-l.W+r&&b.vx<0){b.vx*=-1;this.s('wall',{x:b.x/l.W});this.chip(b,Math.sign(b.x),0);}if(b.y>l.TOP-r&&b.vy>0){b.vy*=-1;this.s('wall',{x:b.x/l.W});this.chip(b,0,1);}
-  if(b.vy<0&&b.y<l.pad+.27+r&&b.y>l.pad-.3&&Math.abs(b.x-this.px)<pw+r*.8){const a=Math.max(-1,Math.min(1,(b.x-this.px)/pw))*1.02;const s=Math.hypot(b.vx,b.vy);b.vx=Math.sin(a)*s;b.vy=Math.cos(a)*s;b.y=l.pad+.27+r;this.combo=0;this.ui.combo(0);this.s('pad',{x:b.x/l.W});this.kick=1;
+  if(b.vy<0&&b.y<l.pad+.27+r&&b.y>l.pad-(this.auto?.3:.75)&&Math.abs(b.x-this.px)<pw+(this.auto?r*.8:r+.3)){const a=Math.max(-1,Math.min(1,(b.x-this.px)/pw))*1.02;const s=Math.hypot(b.vx,b.vy);b.vx=Math.sin(a)*s;b.vy=Math.cos(a)*s;b.y=l.pad+.27+r;this.combo=0;this.ui.combo(0);this.s('pad',{x:b.x/l.W});this.kick=1;
    for(let i=0;i<10;i++)this.G.spark(b.x,b.y-r,.2,(rnd()-.5)*7,rnd()*5,(rnd()-.3)*4,2.2,.8,.15,.3+rnd()*.5,.07+rnd()*.08,7,this.t);if(this.gauge>=1){this.gauge=0;this.goFire(3.2);this.ui.pop('FIRE BALL!','it');}}
   const hw=l.bw/2,hh=l.bhh/2;for(const o of this.b){if(this.t-this.t0<o.in)continue;const dx=b.x-o.x,dy=b.y-o.y;if(Math.abs(dx)>hw+r||Math.abs(dy)>hh+r)continue;const qx=Math.max(-hw,Math.min(hw,dx)),qy=Math.max(-hh,Math.min(hh,dy));const ex=dx-qx,ey=dy-qy;if(ex*ex+ey*ey>r*r)continue;
    const ang=Math.atan2(b.vx,b.vy);if(this.fire>0){o.hp=1;this.hit(o,o.x+qx,o.y+qy,ang,1.45,'ball');continue;}
@@ -93,6 +94,7 @@ class Game{
   const F=this.fire>0;this.hot=(this.hot||0)+((F?1:0)-(this.hot||0))*.15;G.mBallM.uniforms.uHot.value=this.hot;
   for(let i=0;i<4;i++){const m=G.balls[i],b=this.balls[i];const v=!!b&&(b.y>l.BOT-1);m.visible=v;m.trail.visible=v&&b.tr.length>2;const u=U.uBall.value[i];if(!v){u.w=0;continue;}m.position.set(b.x,b.y,0);m.scale.setScalar(1+.25*this.hot);u.set(b.x,b.y,.55,.75+this.hot*1.1);
    if(m.trail.visible){const p=m.trail.geometry.attributes.position.array,hh=m.trail.geometry.attributes.h.array;const T=b.tr,N=G.TN;for(let j=0;j<N;j++){const a=T[Math.min(j,T.length-1)],c=T[Math.min(j+1,T.length-1)],d=T[Math.max(0,Math.min(j,T.length-1)-1)];let dx=d[0]-c[0],dy=d[1]-c[1];const q=Math.hypot(dx,dy)||1;const w=l.r*(1.05+.5*this.hot)*(1-j/N*.8);p.set([a[0]-dy/q*w,a[1]+dx/q*w,-.1,a[0]+dy/q*w,a[1]-dx/q*w,-.1],j*6);hh[j*2]=hh[j*2+1]=this.hot;}m.trail.geometry.attributes.position.needsUpdate=m.trail.geometry.attributes.h.needsUpdate=true;}}
+  this.low=this.b.reduce((a,b)=>Math.min(a,b.y),l.TOP)-.2;const ld=!this.auto&&this.state=='play'?this.land():null;if(!G.mark){G.mark=new THREE.Mesh(new THREE.RingGeometry(.30,.44,40),new THREE.MeshBasicMaterial({color:0xffe9a8,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending}));G.mark.renderOrder=20;G.pad.parent.add(G.mark);}G.mark.visible=!!ld;if(ld){G.mark.position.set(ld[0],l.pad+.5,.3);const q=Math.min(1,ld[1]*1.5);G.mark.scale.setScalar(1+q*.9);G.mark.material.opacity=.95-.45*q;}
   G.orbs.forEach((m,i)=>{const o=this.items[i];m.visible=!!o;if(o){m.position.set(o.x,o.y,.4);m.rotation.z=Math.sin(this.t*2+o.p)*.12;m.material.uniforms.a.value=this.icons[o.k];m.material.uniforms.uC.value.set(...IT[o.k].c);}});
   G.render();}
 }

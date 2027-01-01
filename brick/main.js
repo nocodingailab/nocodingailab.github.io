@@ -1,6 +1,6 @@
 // 와장창 — 화면 글자, 손가락, 시작
 const $=i=>document.getElementById(i);
-const VER='1.1';
+const VER='1.2';
 const ui={
  hud(g){$('sc').textContent=g.score.toLocaleString('ko-KR');$('lf').innerHTML='<i></i>'.repeat(Math.max(0,g.lives));},
  combo(n){const e=$('cb');if(n<3||G.auto&&!window.CAP){e.className='';return;}e.innerHTML=`<b>${n}</b>연속`;e.className='';void e.offsetWidth;e.className='on';},
