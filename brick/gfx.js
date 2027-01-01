@@ -61,7 +61,7 @@ class Gfx{
    s+=texture2D(ry,uv).rgb*uRay;s+=uFl*vec3(1.,.86,.66)*uTint;
    s*=uEx;s=aces(s);float g=dot(s,vec3(.3,.59,.11));s=mix(vec3(g),s,1.27);s=mix(s,s*s*(3.-2.*s),.35);
    vec2 v=vUv-.5;s*=1.-dot(v,v)*.75;s=pow(max(s,0.),vec3(1./2.2));s+=(h21(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.022;s*=uDim;gl_FragColor=vec4(s,1.);}`,
-   {a:t(null),b1:t(null),b2:t(null),b3:t(null),ry:t(null),uSh:t(new THREE.Vector2()),uW:t([new THREE.Vector4(),new THREE.Vector4()]),uCA:t(0),uFl:t(0),uEx:t(1),uRay:t(.5),uDim:t(1)});
+   {a:t(null),b1:t(null),b2:t(null),b3:t(null),ry:t(null),uSh:t(new THREE.Vector2()),uW:t([new THREE.Vector4(0,0,9,0),new THREE.Vector4(0,0,9,0)]),uCA:t(0),uFl:t(0),uEx:t(1),uRay:t(.5),uDim:t(1)});
   // 유리 벽돌
   const bv=`attribute vec3 iPos;attribute vec3 iCol;attribute vec4 iFx;attribute vec2 iRot;varying vec3 vP,vN,vL,vC;varying vec4 vF;
   void main(){vec3 p=position,n=normal;float c=cos(iRot.x),s=sin(iRot.x);p.xy=mat2(c,s,-s,c)*p.xy;n.xy=mat2(c,s,-s,c)*n.xy;p*=iRot.y;vL=position;vN=n;vP=p+iPos;vC=iCol;vF=iFx;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
