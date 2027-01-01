@@ -3,7 +3,7 @@
 <head><script>if(/[?&]en/.test(location.search))try{localStorage.setItem('goodshot.lang','en')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>굿샷! 그린 파티 v5.3</title>
+<title>굿샷! 그린 파티 v5.4</title>
 <meta name="claude:search" content="굿샷! 그린 파티는 브라우저에서 하는 3D 골프 게임이다. 머리가 큰 만화풍 골퍼를 골라 3클릭 샷 게이지로 숲, 바다, 협곡, 단풍 산의 네 골프장(각 18홀)을 9홀이나 18홀로 돌며 CPU 라이벌과 타수를 겨룬다. 바람, 그린 경사, 스핀, 캐디 조언, 클럽과 공 선택이 있다. 캐주얼 골프, 아케이드 골프 게임.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +53,7 @@ button{font-family:inherit;color:var(--tx);cursor:pointer}
 @media (max-width:760px){#optCourse{grid-template-columns:repeat(2,1fr)}#optCourse .opt img{aspect-ratio:2/1}#title{background:rgba(6,14,18,.5);align-items:flex-start}#logo{position:static}#title{flex-direction:column}#setup{margin:10px auto}}
 </style>
 <div id="title" class="hide">
-  <div id="logo"><span id="logoName">굿샷! <b>그린 파티</b></span><small>4 COURSES · 72 HOLES · v5.3</small></div>
+  <div id="logo"><span id="logoName">굿샷! <b>그린 파티</b></span><small>4 COURSES · 72 HOLES · v5.4</small></div>
   <div id="setup" class="glass">
     <h3>LANGUAGE</h3><div id="langs"></div>
     <h3>COURSE</h3><div class="opts" id="optCourse"></div>
@@ -184,6 +184,13 @@ button{font-family:inherit;color:var(--tx);cursor:pointer}
 @media (max-width:560px){#cardIn{padding:14px 10px}#cardIn table,#cardIn table.half{font-size:15px}#cardIn th{font-size:12px}#cardIn td.nm{font-size:11.5px;max-width:64px;overflow:hidden;text-overflow:ellipsis}}
 #cardBtn{font-size:17px;font-weight:900;padding:11px 44px;border:0;border-radius:11px;background:linear-gradient(#ffc23f,#ff9d12);color:#1b1305}
 #caddie,#btns{transition:opacity .2s,visibility .2s}#bottom{transition:opacity .2s}#hud.cupv #bottom{opacity:0!important;pointer-events:none}#hud.cupv #caddie,#hud.cupv #btns{opacity:0;visibility:hidden;pointer-events:none}
+/* power bar: words in their own row above, the caddie mark in a row of its own, distances below */
+#gaugeWrap{padding:46px 0 27px}#gauge{height:34px}#gHint{top:0;line-height:20px;white-space:nowrap}#gRead{top:0;font-size:20px;line-height:20px}#gCad{top:23px;line-height:17px}#gCur{top:-6px;bottom:-6px}
+.tick{bottom:2px}
+@media (max-width:700px) and (orientation:portrait){body #caddie{bottom:206px}body.putting #caddie{left:auto;right:14px;max-width:min(250px,calc(100% - 140px));font-size:12px;line-height:1.4}}@media (max-width:375px){#btnShot{padding-left:12px;padding-right:12px;font-size:19px}}
+body.hitting #caddie{opacity:0;transition:opacity .2s}
+@media (max-height:480px){#gaugeWrap{padding:42px 0 24px}#gauge{height:28px}#gCad{top:21px}#gRead{top:-4px;font-size:17px}#gHint{top:-2px}body #caddie,body #btns{bottom:120px}body.putting #caddie{max-width:25vw}}
+@media (min-width:1000px) and (min-height:600px){#bottom{width:min(1180px,calc(100% - 28px))}#gauge{height:40px}#gHint{font-size:15px}#caddie,#btns{bottom:154px}}
 #title,#title *{touch-action:pan-y}
 @media (max-width:760px){#title{justify-content:flex-start;padding-bottom:0}#setup{flex:none;margin-bottom:18px}#go{bottom:0}}
 @media (max-width:430px){#btnShot{font-size:16px;padding:12px 14px;min-width:0}#clubName{font-size:24px}}
@@ -8749,7 +8756,8 @@ var Ua=Math.PI/180,
    for(let l=0;l<3;l++)this.update(0,null,null),
     this.grip[a]=this.lastGl.clone()
   }
-  this.reset(),
+  this.fitClubs(),
+   this.reset(),
    this.smile=.3,
    this.blinkT=2,
    this.time=Math.random()*9,
@@ -8760,6 +8768,44 @@ var Ua=Math.PI/180,
  setClub(e){
   this.kind=e;
   for(let t in this.clubs)this.clubs[t].visible=t===e
+ }
+ /* where the lowest part of the club head is, in the golfer's own space */
+ headBox(k){
+  this.root.updateWorldMatrix(!0,!0);
+  let inv=this.root.matrixWorld.clone().invert(),pts=[],lo=1e9;
+  this.clubs[k].traverse(m=>{
+   if(!m.isMesh)return;
+   let a=m.geometry.attributes.position,M=inv.clone().multiply(m.matrixWorld);
+   for(let i=0;i<a.count;i++){let v=lt().fromBufferAttribute(a,i).applyMatrix4(M);pts.push(v),lo=Math.min(lo,v.y)}
+  });
+  let x=-1e9,z0=1e9,z1=-1e9;
+  for(let v of pts)v.y<lo+.045&&(x=Math.max(x,v.x),z0=Math.min(z0,v.z),z1=Math.max(z1,v.z));
+  return lt(x,lo,(z0+z1)/2)
+ }
+ /* measure each club once: sole on the grass, ball against the middle of the face, and the same spot again at impact */
+ fitClubs(){
+  this.at={},this.slide={},this.hit={},this.hit2={};
+  for(let k of["driver","iron","putter"]){
+   this.kind=k,this.slide[k]=0,this.hit[k]=lt(),this.hit2[k]=lt(),this.u=0,this.power=1;
+   for(let i=0;i<3;i++)this.update(0,null,null),this.slide[k]+=(this.headBox(k).y-.003)/-this.lastDir.y;
+   this.update(0,null,null);
+   let b=this.headBox(k);
+   this.at[k]=lt(b.x+.03/(dh*D_)+.002,0,b.z);
+   if(k!=="putter"){
+    this.u=2;
+    for(let i=0;i<5;i++)this.update(0,null,null),this.hit[k].add(b.clone().sub(this.headBox(k)));
+    for(let i=0;i<3;i++)this.update(0,null,null),this.hit2[k].add(b.clone().sub(this.headBox(k)))
+   }
+  }
+ }
+ /* how far the grass is above or below the golfer's zero level under each foot */
+ footGround(st){
+  let f=z=>{
+   if(!this.gnd)return 0;
+   let w=this.toW(lt(z,0,this.footL.z+.05));
+   return et((this.gnd(w.x,w.z)-this.root.position.y)/(dh*D_),-.25,.25)
+  };
+  this.gl=f(st),this.gr=f(-st),this.sink=Math.min(0,Math.min(this.gl,this.gr)+.01)
  }
  ballLocal(){
   let e=this.kind==="putter",
@@ -8772,7 +8818,7 @@ var Ua=Math.PI/180,
  params(e,t,n){
   if(t){
    let l=this.power,
-    c=e<=1?15*e*l:e<=2?yt(15*l,-1,e-1):yt(-1,-(18*l+4),e-2);
+    c=e<=1?15*e*l:e<=2?yt(15*l,0,e-1):yt(0,-(18*l+4),e-2);
    return{th:c,w:0,r:.9,hip:0,chest:-c*.5,bend:34,shift:0,heel:0,look:e>2.6?(e-2.6)/.4:0,drop:.05,stance:.13}
   }
   let i=e>1&&e<2?Math.sin(Math.PI*(e-1)):0,
@@ -8785,6 +8831,8 @@ var Ua=Math.PI/180,
   let n=this.b,
    i=this.hs,
    r=n.Hips;
+  this.footGround(e.stance*i),
+   t+=this.sink;
   r.position.copy(this.rest.Hips.p),
    r.position.x+=e.shift*i,
    r.position.y+=-e.drop*i+t,
@@ -8819,13 +8867,14 @@ var Ua=Math.PI/180,
  legs(e,t,n){
   let i=this.b,
    r=this.root.getWorldQuaternion(new it),
-   o=this.toW(lt(e,this.footL.y,this.footL.z)),
-   a=this.toW(lt(t+n*.06,this.footR.y+n*.09,this.footR.z));
+   o=this.toW(lt(e,this.footL.y+(this.gl||0),this.footL.z)),
+   a=this.toW(lt(t+n*.06,this.footR.y+(this.gr||0)+n*.09,this.footR.z));
   Na(i.LeftUpLeg,i.LeftLeg,i.LeftFoot,o,this.dirW(lt(.25,0,1))),
    Na(i.RightUpLeg,i.RightLeg,i.RightFoot,a,this.dirW(lt(-.25+n*.9,0,1)));
   for(let[l,c,h]of[[i.LeftFoot,this.footQ.L,0],[i.RightFoot,this.footQ.R,n]]){
    l.parent.getWorldQuaternion(fh);
    let u=r.clone().multiply(c);
+   if(this.gnd){let w=Gn(l);u.premultiply(new it().setFromUnitVectors(lt(0,1,0),grassUp(this.gnd,w.x,w.z)))}
    h&&u.premultiply(this.qAxis(lt(0,1,0),h*1.2)).premultiply(this.qAxis(lt(0,0,1),-h*1)),
     l.quaternion.copy(fh.invert().multiply(u)),
     l.updateWorldMatrix(!1,!0)
@@ -8867,8 +8916,9 @@ var Ua=Math.PI/180,
     co(i.Neck,new it().slerp(Q,.35)),
      co(i.Head,new it().slerp(Q,.65))
    }
+   let nh=Math.exp(-Math.pow((this.u-2)/.3,2)),hk=a||!this.hit;
    let m=this.hands(u.th+(this.u<.02&&!a?Math.sin(this.time*2.2)*1.2:0),u.r),
-    x=this.ballLocal(),
+    x=(hk||m.addScaledVector(this.hit[this.kind],nh),this.ballLocal()),
     g=x.clone().add(lt(-.035*this.hs,.012,0)).sub(this.grip[this.kind]).normalize(),
     d=(u.th+u.w)*Ua,
     _=g.clone().multiplyScalar(Math.cos(d)).addScaledVector(lt(-1,0,0),Math.sin(d)).normalize(),
@@ -8880,7 +8930,9 @@ var Ua=Math.PI/180,
    let T=this.root.matrixWorld.clone().invert(),
     S=Gn(i.LeftHandMiddle1).lerp(Gn(i.RightHandMiddle1),.5).applyMatrix4(T);
    this.lastGl=S.clone(),
-    this.club.position.copy(S).addScaledVector(_,-.13*this.cs),
+    this.lastDir=_.clone(),
+    this.club.position.copy(S).addScaledVector(_,-.13*this.cs+(this.slide?this.slide[this.kind]:0)+(this.sink||0)/Math.max(.5,-_.y)),
+    hk||this.club.position.addScaledVector(this.hit2[this.kind],nh),
     this.club.quaternion.setFromUnitVectors(lt(0,-1,0),_);
    let E=lt(1,0,0).applyQuaternion(this.club.quaternion),
     b=lt(1,0,0).addScaledVector(_,-_.x).normalize(),
@@ -8928,7 +8980,7 @@ var Ua=Math.PI/180,
   }
  }};
 var _g=s=>ce("ch")[s.id][0],
- Ow="v5.3",
+ Ow="v5.4",
  Ba=(s,e=20)=>{
  let t=s*En;
  return(t<e?t.toFixed(1):Math.round(t))+"m"
@@ -9622,15 +9674,54 @@ function V_(){
  t===void 0&&(t=e.sort((n,i)=>rn(A.players[i].pos,s.pin)-rn(A.players[n].pos,s.pin))[0]),
   nA(t)
 }
+var y_=.55;
+function grassAt(x,z){return A.H?A.H.h(x,z):0}
+function grassUp(h,x,z){return lt(h(x-.12,z)-h(x+.12,z),.24,h(x,z-.12)-h(x,z+.12)).normalize()}
+/* soft contact shadows under shoes and balls, so that nothing seems to hover */
+var padTex=(()=>{
+ let c=document.createElement("canvas");
+ c.width=c.height=64;
+ let g=c.getContext("2d"),r=g.createRadialGradient(32,32,2,32,32,31);
+ return r.addColorStop(0,"rgba(0,0,0,1)"),r.addColorStop(.45,"rgba(0,0,0,.72)"),r.addColorStop(1,"rgba(0,0,0,0)"),g.fillStyle=r,g.fillRect(0,0,64,64),new ci(c)
+})(),
+ pads=Array.from({length:10},()=>{
+ let m=new Ge(new Bn(1,1).rotateX(-Math.PI/2),new Mt({map:padTex,transparent:!0,depthWrite:!1,polygonOffset:!0,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
+ return m.visible=!1,m.renderOrder=1,ht.add(m),m
+});
+function groundPads(){
+ let n=0,e=A.H,put=(x,z,w,l,yaw,o)=>{
+  let m=pads[n++];
+  if(!m)return;
+  m.visible=!0,m.position.set(x,e.h(x,z)+.008,z),m.scale.set(w,1,l),m.material.opacity=o,
+   m.quaternion.setFromUnitVectors(lt(0,1,0),grassUp(grassAt,x,z)).multiply(new it().setFromAxisAngle(lt(0,1,0),yaw))
+ };
+ for(let m of pads)m.visible=!1;
+ if(!e)return;
+ for(let k in on){
+  let g=on[k];
+  if(!g.root.visible||!g.b)continue;
+  for(let q of["Left","Right"]){
+   let f=Gn(g.b[q+"Foot"]),t=Gn(g.b[q+"ToeBase"]||g.b[q+"Foot"]),x=(f.x+t.x)/2,z=(f.z+t.z)/2,up=t.y-e.h(t.x,t.z),o=.62*(1-jn(.06,.3,up));
+   o>.02&&put(x,z,.34,.5,Math.atan2(t.x-f.x,t.z-f.z),o)
+  }
+ }
+ ti.forEach(b=>{
+  if(!b.visible||rn(b.position,e.pin)<CUP_R+.05)return;
+  let up=b.position.y-.03-e.h(b.position.x,b.position.z),k=b.scale.x;
+  up>-.01&&up<.3&&put(b.position.x,b.position.z,.115*k,.115*k,0,.7*(1-up/.3))
+ })
+}
 function xd(s,e,t){
  let n=A.H,
   i=Math.PI/2-t,
-  r=s.ballLocal(),
+  r=s.at[s.kind],
+  sc=dh*D_,
   o=Math.cos(i),
   a=Math.sin(i),
-  l=e.x-(r.x*o+r.z*a)*dh,
-  c=e.z-(-r.x*a+r.z*o)*dh;
- s.root.position.set(l,n.h(l,c),c),
+  l=e.x-(r.x*o+r.z*a)*sc,
+  c=e.z-(-r.x*a+r.z*o)*sc;
+ s.gnd=grassAt,
+  s.root.position.set(l,n.h(e.x,e.z),c),
   s.root.rotation.y=i,
   s.root.visible=!0
 }
@@ -9645,7 +9736,8 @@ function eA(s,e,t){
   s.root.visible=!1;
   return
  }
- s.root.position.set(o,n.h(o,a),a),
+ s.gnd=grassAt,
+  s.root.position.set(o,n.h(o,a),a),
   s.root.rotation.y=Math.atan2(e.x-o,e.z-a),
   s.root.visible=!0,
   s.mode="idle",
@@ -9666,7 +9758,8 @@ function tA(s,e){
    l.root.visible=!1;
    return
   }
-  l.root.position.set(c,t.h(c,h),h),
+  l.gnd=grassAt,
+   l.root.position.set(c,t.h(c,h),h),
    l.root.rotation.y=Math.atan2(s.x-c,s.z-h),
    l.root.visible=!0,
    l.mode="idle",
@@ -10064,7 +10157,7 @@ function ay(s){
      _.stage===1&&(ne("gFill").style.width=v*84+"%");
      {
       let T=v*_o();
-      ne("gRead").textContent=`${Ba(T)} \xB7 ${ce("power")} ${Math.round(v*100)}%`
+      ne("gRead").textContent=`${Ba(T)} \xB7 ${Math.round(v*100)}%`
      }
      let C=1-Math.exp(-s*7);
      A.putt?(c.u=1,c.power=yt(c.power>1?0:c.power,v,C)):c.u=yt(c.u,(.3+.7*v)*jn(0,.1,v),C)
@@ -10129,7 +10222,7 @@ function ay(s){
      r=46,
      a=n.clone()
    }
-   else A.putt?(t=mt(l.pos.x-f.x*3.3+p.x*.5,m+1.25,l.pos.z-f.z*3.3+p.z*.5),n=mt(l.pos.x+f.x*12+p.x*.3,m-2.6,l.pos.z+f.z*12+p.z*.3),i=5,o=8):(t=mt(l.pos.x-f.x*4.3+p.x*.55,m+1.55,l.pos.z-f.z*4.3+p.z*.55),n=mt(l.pos.x+f.x*40+p.x*.55,m-5.4,l.pos.z+f.z*40+p.z*.55),i=5,o=12)
+   else A.putt?(t=mt(l.pos.x-f.x*3.3+p.x*.5,m+1.25,l.pos.z-f.z*3.3+p.z*.5),n=mt(l.pos.x+f.x*12+p.x*.3,m-2.6,l.pos.z+f.z*12+p.z*.3),i=5,o=8):(y_=innerHeight>innerWidth*1.2?.3:.55,t=mt(l.pos.x-f.x*4.3+p.x*y_,m+1.55,l.pos.z-f.z*4.3+p.z*y_),n=mt(l.pos.x+f.x*40+p.x*y_,m-5.4,l.pos.z+f.z*40+p.z*y_),i=5,o=12)
   }
   else if(A.mode==="swing"||A.mode==="ball"){
    let d=A.shot,
@@ -10140,7 +10233,7 @@ function ay(s){
    if(d.wasPutt){
     c.power=Math.max(.15,v);
     let T=A.t/y;
-    c.u=A.t<y?1+T*T*(3-2*T):2+(1-Math.pow(1-et((A.t-y)/.6,0,1),2))
+    c.u=A.t<y?1+Math.pow(T,2.2):2+(1-Math.pow(1-et((A.t-y)/.6,0,1),2))
    }
    else{
     let T=A.t/y,
@@ -10395,7 +10488,7 @@ function ay(s){
   let c=Math.max(1,Zt.position.distanceTo(l.position)/11*(Zt.fov/42));
   l.scale.setScalar(l.position.y<e.h(e.pin.x,e.pin.z)&&rn(l.position,e.pin)<CUP_R?1:c),
   shadeBall(e,l)
- }),Qt.pole&&flagFade(),cupView(),Om(e,A.time,s,a||A.cam.l,o),tr){
+ }),Qt.pole&&flagFade(),groundPads(),document.body.classList.toggle("putting",!!A.putt),document.body.classList.toggle("hitting",A.mode==="gauge"||A.mode==="swing"),cupView(),Om(e,A.time,s,a||A.cam.l,o),tr){
   tr.t+=s;
   let l=_h.attributes.position.array,
    c=tr.v;
