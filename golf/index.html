@@ -3,7 +3,7 @@
 <head><script>if(/[?&]en/.test(location.search))try{localStorage.setItem('goodshot.lang','en')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>굿샷! 그린 파티 v5.0</title>
+<title>굿샷! 그린 파티 v5.1</title>
 <meta name="claude:search" content="굿샷! 그린 파티는 브라우저에서 하는 3D 골프 게임이다. 머리가 큰 만화풍 골퍼를 골라 3클릭 샷 게이지로 숲, 바다, 협곡, 단풍 산의 네 골프장(각 18홀)을 9홀이나 18홀로 돌며 CPU 라이벌과 타수를 겨룬다. 바람, 그린 경사, 스핀, 캐디 조언, 클럽과 공 선택이 있다. 캐주얼 골프, 아케이드 골프 게임.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +53,7 @@ button{font-family:inherit;color:var(--tx);cursor:pointer}
 @media (max-width:760px){#optCourse{grid-template-columns:repeat(2,1fr)}#optCourse .opt img{aspect-ratio:2/1}#title{background:rgba(6,14,18,.5);align-items:flex-start}#logo{position:static}#title{flex-direction:column}#setup{margin:10px auto}}
 </style>
 <div id="title" class="hide">
-  <div id="logo"><span id="logoName">굿샷! <b>그린 파티</b></span><small>4 COURSES · 72 HOLES · v5.0</small></div>
+  <div id="logo"><span id="logoName">굿샷! <b>그린 파티</b></span><small>4 COURSES · 72 HOLES · v5.1</small></div>
   <div id="setup" class="glass">
     <h3>LANGUAGE</h3><div id="langs"></div>
     <h3>COURSE</h3><div class="opts" id="optCourse"></div>
@@ -4433,8 +4433,9 @@ function Zs(s,e,t){
    S.push({n:R,t:"cup"});
    return
   }
+  p=r(u,f),T.push(u,p,f);
   drop=T.length/3;
-  let q=cupDrop(u,f,G,ie,c,s.h(c.x,c.z),T,S,drop);
+  let q=cupDrop(u,f,G,ie,c,s.h(c.x,c.z),T,S,drop,p-s.h(c.x,c.z));
   drop={i:drop,x:q.x,y:q.y,z:q.z}
  };
  for(;R<5400;R++)if(T&&(T.push(u,B>0?p+(B>14?-.024*Math.sin(Math.PI*(22-B)/8):.045*Math.sin(Math.PI*B/14)):p,f),B>0&&B--),y){
@@ -4480,7 +4481,7 @@ function Zs(s,e,t){
      S.push({n:R,t:"splash"});
     break
    }
-   if(c&&!t.noHole&&Math.hypot(u-c.x,f-c.z)<.28){
+   if(c&&!t.noHole&&Math.hypot(u-c.x,f-c.z)<.16){
     M="holed",
      Q(g*.15,_*.15),
      drop?(u=drop.x,f=drop.z):(u=c.x,f=c.z);
@@ -4527,7 +4528,7 @@ function Zs(s,e,t){
   let De=G==="green"?.6:1,
    we=-Ff*de*De,
    X=-Ff*Me*De;
-  if(ue>1e-4&&(we-=Re*g/ue,X-=Re*_/ue),g+=we*n,_+=X*n,u+=g*n,f+=_*n,c&&!t.noHole&&Math.hypot(u-c.x,f-c.z)<.16)if(ue<3.3){
+  if(ue>1e-4&&(we-=Re*g/ue,X-=Re*_/ue),g+=we*n,_+=X*n,u+=g*n,f+=_*n,c&&!t.noHole&&Math.hypot(u-c.x,f-c.z)<.16&&(!U||B<=0))if(ue<4.4*(1-.55*Math.pow(Math.min(1,Math.abs((c.x-u)*_-(c.z-f)*g)/(.16*ue+1e-6)),5))){
    M="holed",
     Q(g,_),
     drop?(u=drop.x,f=drop.z):(u=c.x,f=c.z);
@@ -4538,13 +4539,12 @@ function Zs(s,e,t){
    U=!0,B=22,S.push({n:R,t:"lip",v:ue});
    let ux=g/ue,uz=_/ue,off=(c.x-u)*-uz+(c.z-f)*ux;
    turnN=8,
-   turn=Math.sign(off)*.75*Math.sin(Math.PI*Math.min(1,Math.abs(off)/.16))*et((6.5-ue)/3.2,.15,1)/8,
-   g*=.8,_*=.8
+   turn=Math.sign(off)*.75*Math.sin(Math.PI*Math.min(1,Math.abs(off)/.16))*et((6.5-ue)/3.2,.15,1)/8
   }
   if(turnN>0){
    turnN--;
    let cs=Math.cos(turn),sn1=Math.sin(turn),g1=g*cs-_*sn1;
-   _=g*sn1+_*cs,g=g1
+   _=(g*sn1+_*cs)*.9725,g=g1*.9725
   }
  }
  return p=drop?drop.y:r(u,f)-z,
@@ -4674,7 +4674,7 @@ function p_(s,e,t,n){
 };
 
 /* ===== v5.0 courses ===== */
-var CUP_R=.15,CUP_D=.24,BALL_R=.03,CI=0;
+var CUP_R=.16,CUP_D=.24,BALL_R=.03,CI=0;
 var autoG=(h,i,c)=>{
  if(h.g)return h;
  let r=Cn(4200+c*100+i),a=r()*6.283,m=.013+r()*.012;
@@ -4818,60 +4818,53 @@ var fwD=(s,x,z)=>{
  return n
 };
 /* ball dropping into the cup: rim, wall and floor contacts */
-function cupDrop(x,z,vx,vz,c,y0,out,ev,n0){
- let R=CUP_R,r=BALL_R,D=CUP_D,px=x-c.x,pz=z-c.z,y=y0+r,vy=0,inside=!1,rest=0,lastRim=-9,lastWall=-9,hits=0,sub=6,dt=1/120/sub;
+function cupDrop(x,z,vx,vz,c,y0,out,ev,n0,e0){
+ /* plain physics: the ball keeps the speed and line it arrived with, tips over the edge and falls */
+ let R=CUP_R,r=BALL_R,D=CUP_D,px=x-c.x,pz=z-c.z,y=y0+r,vy=0,rest=0,lastRim=-9,lastWall=-9,hits=0,tc=0,sub=6,dt=1/120/sub;
  for(let i=0;i<300;i++){
   for(let k=0;k<sub;k++){
    let d=Math.hypot(px,pz)||1e-6,nx=px/d,nz=pz/d,vr=vx*nx+vz*nz,vt=-vx*nz+vz*nx;
-   if(!inside&&d<R-.012)inside=!0;
-   if(!inside&&d>=R-.004){
-    y=y0+r,vy=0,
-    vr+=(-(vt*vt)/d-5)*dt,
-    vr>0&&(vr*=1-25*dt),
-    vt*=1-2.2*dt
+   vy-=Ff*dt;
+   let ex=Math.min(d-R,-.002),ey=y-y0,q=Math.hypot(ex,ey);
+   if(ey>0&&q<r){
+    /* touching the edge */
+    let ux=ex/q,uy=ey/q,vn=vr*ux+vy*uy;
+    d+=(r-q)*ux,
+    y+=(r-q)*uy,
+    tc+=dt,
+    vr-=(3+60*tc)*dt,
+    vt*=1-(18+40*tc)*dt;
+    if(vn<0){
+     vr-=1.25*vn*ux,
+     vy=Math.min(vy-1.25*vn*uy,Math.max(vy,.12));
+     if(-vn>.45&&i-lastRim>8)lastRim=i,ev.push({n:n0+i,t:"rim",v:-vn})
+    }
    }
-   else{
-    vy-=Ff*dt;
-    let ex=d-R,ey=y-y0,q=Math.hypot(ex,ey);
-    if(ey>0&&q<r&&ex<0){
-     let ux=ex/q,uy=ey/q,vn=vr*ux+vy*uy;
-     d+=(r-q)*ux,
-     y+=(r-q)*uy,
-     vt*=1-4*dt;
-     if(vn<0){
-      vr-=1.3*vn*ux,
-      vy-=1.3*vn*uy;
-      if(-vn>.45&&i-lastRim>8)lastRim=i,ev.push({n:n0+i,t:"rim",v:-vn})
-     }
+   else if(ey<=0&&d>R-r){
+    d=R-r;
+    if(vr>0){
+     if(vr>.3&&i-lastWall>6)lastWall=i,ev.push({n:n0+i,t:"wall",v:vr});
+     vr*=-.4,
+     vt*=.9
     }
-    else if(ey<=0&&d>R-r){
-     d=R-r;
-     if(vr>0){
-      if(vr>.3&&i-lastWall>6)lastWall=i,ev.push({n:n0+i,t:"wall",v:vr});
-      vr*=-.45,
-      vt*=.9
-     }
-    }
-    if(d>R-.01&&vr>0)vr*=-.3,d=R-.01;
-    if(y<y0-D+r){
-     y=y0-D+r;
-     if(vy<-.3){
-      ev.push({n:n0+i,t:"cup",v:-vy,k:hits++}),
-      vy*=-.36,
-      vr*=.72,
-      vt*=.72
-     }
-     else vy=0,
-      vr*=1-6*dt,
-      vt*=1-6*dt
-    }
+   }
+   if(d>R-.002&&vr>0)vr*=-.2,vt*=.8;
+   if(y<y0-D+r){
+    y=y0-D+r;
+    if(vy<-.3)ev.push({n:n0+i,t:"cup",v:-vy,k:hits++}),
+     vy*=-.3,
+     vr*=.7,
+     vt*=.7;
+    else vy=0,
+     vr*=1-6*dt,
+     vt*=1-6*dt
    }
    px=d*nx,pz=d*nz,
    vx=vr*nx-vt*nz,
    vz=vr*nz+vt*nx,
    px+=vx*dt,pz+=vz*dt,y+=vy*dt
   }
-  out.push(px+c.x,y-r,pz+c.z);
+  out.push(px+c.x,y-r+(e0||0)*Math.max(0,1-(i+1)/12),pz+c.z);
   if(y<y0-D+r+.002&&Math.hypot(vx,vz)<.12&&Math.abs(vy)<.3){
    if(++rest>10)break
   }
@@ -4879,20 +4872,6 @@ function cupDrop(x,z,vx,vz,c,y0,out,ev,n0){
  }
  if(!hits)ev.push({n:n0+out.length/3-1,t:"cup",v:1,k:0});
  return{x:px+c.x,y:y-r,z:pz+c.z}
-}
-/* short tap-in used for conceded putts */
-function tapIn(s,p){
- let c=s.pin,d=rn(p,c),y0=s.h(c.x,c.z),rec=[],ev=[],ux=(c.x-p.x)/(d||1),uz=(c.z-p.z)/(d||1),g=Math.max(0,d-CUP_R-.005),v=Math.sqrt(1.1*1.1+2*1.7*g),x=p.x,z=p.z;
- for(let i=0;i<30;i++)rec.push(x,s.h(x,z),z);
- ev.push({n:28,t:"tap"});
- for(let m=0;m<g&&v>.2;){
-  let q=v/120;
-  m+=q,x+=ux*q,z+=uz*q,v-=1.7/120,
-  rec.push(x,s.h(x,z),z)
- }
- let n=rec.length/3;
- cupDrop(x,z,ux*v,uz*v,c,y0,rec,ev,n);
- return{rec,ev,i:0,evi:0,drop:n}
 }
 
 var Ca={name:"CopyShader",uniforms:{tDiffuse:{value:null},opacity:{value:1}},vertexShader:`
@@ -8948,7 +8927,7 @@ var Ua=Math.PI/180,
   }
  }};
 var _g=s=>ce("ch")[s.id][0],
- Ow="v5.0",
+ Ow="v5.1",
  Ba=(s,e=20)=>{
  let t=s*En;
  return(t<e?t.toFixed(1):Math.round(t))+"m"
@@ -9531,7 +9510,7 @@ function gd(s){
   t.gaveUp=!1,
   t.inCup=!1,
   t.g.root.visible=!1;
- A.tap=null,A.cupCam=A.cupIn=!1;
+ A.tap=null,A.cupCam=!1;
  ne("hNo").textContent=s+1,
   ne("hPar").textContent=e.par,
   ne("hYd").textContent=Math.round(e.yards*En),
@@ -9632,7 +9611,7 @@ function nA(s){
   t=A.players[s];
  A.players.forEach(n=>n.inCup=!1),
   A.tap=null,
-  A.cupCam=A.cupIn=!1,
+  A.cupCam=!1,
   A.cur=s,
   A.view=!1,
   A.cut=!0;
@@ -9826,7 +9805,7 @@ function oA(){
   e.pos=n.end;
   let r=s.surf(e.pos.x,e.pos.z),
    o=rn(e.pos,s.pin);
-  r==="green"&&o<.75?(e.strokes++,e.holed=e.inCup=!0,mn(`OK<small>${ce("bOk")}</small>`,"",1.5),A.tap=tapIn(s,e.pos),A.hold=A.tap.drop/102+(A.tap.rec.length/3-A.tap.drop)/50+.45,G_(e,!0),i=A.hold+2.2):t.wasPutt?(mn(`${ce("bClose")}<small>${ce("bLeft",Ba(o,1e9))}</small>`,"bad",1.6),ft.aww(),o<2.5&&(e.g.mode="sad")):r==="green"?(mn(`NICE ON!<small>${ce("bOn",Ba(o,1e9))}</small>`,"gold"),e.cpu||ft.ok(),ft.applause(1.8,o<6?.7:.45),o<6&&(e.g.mode="cheer",ft.wow())):r==="bunker"?(mn(s.isBeach(e.pos.x,e.pos.z)?`BEACH<small>${ce("beach")}</small>`:`BUNKER<small>${ce("bBunker")}</small>`,"bad",1.6),e.g.mode="sad",ft.aww()):n.hitTree?mn(`TREE<small>${ce("bTree")}</small>`,"bad",1.6):r==="fairway"&&o>60?(mn(`NICE SHOT!<small>${ce("bFair")}</small>`,"gold",1.6),ft.applause(1.2,.35)):r==="rough"&&mn(CI===2?`DESERT<small>${ce("bWaste")}</small>`:`ROUGH<small>${ce("bRough")}</small>`,"bad",1.3)
+  r==="green"&&o<.75?(e.strokes++,e.holed=e.inCup=!0,mn(`OK<small>${ce("bOk")}</small>`,"",1.5),A.hold=.9,G_(e,!0),i=A.hold+2.2):t.wasPutt?(mn(`${ce("bClose")}<small>${ce("bLeft",Ba(o,1e9))}</small>`,"bad",1.6),ft.aww(),o<2.5&&(e.g.mode="sad")):r==="green"?(mn(`NICE ON!<small>${ce("bOn",Ba(o,1e9))}</small>`,"gold"),e.cpu||ft.ok(),ft.applause(1.8,o<6?.7:.45),o<6&&(e.g.mode="cheer",ft.wow())):r==="bunker"?(mn(s.isBeach(e.pos.x,e.pos.z)?`BEACH<small>${ce("beach")}</small>`:`BUNKER<small>${ce("bBunker")}</small>`,"bad",1.6),e.g.mode="sad",ft.aww()):n.hitTree?mn(`TREE<small>${ce("bTree")}</small>`,"bad",1.6):r==="fairway"&&o>60?(mn(`NICE SHOT!<small>${ce("bFair")}</small>`,"gold",1.6),ft.applause(1.2,.35)):r==="rough"&&mn(CI===2?`DESERT<small>${ce("bWaste")}</small>`:`ROUGH<small>${ce("bRough")}</small>`,"bad",1.3)
  }
  !e.holed&&e.strokes>=s.par+5&&(e.holed=!0,e.gaveUp=!0,e.strokes=s.par+5,mn(`GIVE UP<small>${ce("bGive")}</small>`,"bad"),i=2.4),
   Ag(),
@@ -9918,18 +9897,10 @@ function W_(s){
   o=Math.hypot(i,r)||1;
  return i/=o,
   r/=o,
-  A.cupIn?[mt(t.x-i*.34-r*.16,n+1.52,t.z-r*.34+i*.16),mt(t.x,n-.1,t.z)]:[mt(t.x-i*1.25-r*.55,n+1.18,t.z-r*1.25+i*.55),mt(t.x+i*.06,n-.03,t.z+r*.06)]
+  [mt(t.x-i*.36-r*.14,n+1.62,t.z-r*.36+i*.14),mt(t.x-i*.02,n-.06,t.z-r*.02)]
 }
 function cupSound(q){
  q.t==="tree"?ft.tree():q.t==="cup"?ft.cup(q.v,q.k):q.t==="rim"?ft.rim(q.v):q.t==="wall"?ft.wall(q.v):q.t==="tap"?ft.putt():q.t==="lip"&&(ft.rim(7),ft.wall(1.5))
-}
-function playTap(s,b){
- let q=A.tap,N=q.rec.length/3-1;
- q.i=Math.min(N,q.i+s*120*(q.i>q.drop-10?.42:.85));
- for(;q.evi<q.ev.length&&q.ev[q.evi].n<=q.i;)cupSound(q.ev[q.evi++]);
- let L=X_({r:q,i:q.i});
- q.i>q.drop+14&&(A.cupIn=!0),
- $w(b,L.x,L.y+.03,L.z)
 }
 /* the ball darkens as it sinks below the rim */
 function shadeBall(e,l){
@@ -10150,8 +10121,8 @@ function ay(s){
     let T=(l.cpu?A.keys[" "]?5:1.4:1)*(!d.wasPutt&&d.tt<.16?.22:1),
      S=ti[A.cur].position,
      E=Math.hypot(S.x-e.pin.x,S.z-e.pin.z),
-     b=d.r.drop!=null&&d.i>d.r.drop-12?.42:d.wasPutt&&E<1.6&&d.i>20&&!A.keys[" "]?.5:_&&d.i<26?.4:1;
-    d.sl=d.sl===void 0?b:yt(d.sl,b,1-Math.exp(-s*5));
+     b=d.cupCut?A.keys[" "]?1:.7:d.wasPutt&&E<1.6&&d.i>20&&!A.keys[" "]?.5:_&&d.i<26?.4:1;
+    d.sl=d.sl===void 0||d.cupCut?b:yt(d.sl,b,1-Math.exp(-s*5));
     let M=d.sl;
     d.i+=s*120*T*M;
     let R=d.r.rec.length/3-1;
@@ -10255,9 +10226,8 @@ function ay(s){
     let de=e.h(L.x,L.z),
      Me=L.y-de;
     if(d.wasPutt&&F<2.6||d.r.result==="holed"&&F<5&&Me<1.5)d.cupCut||(d.cupCut=!0,A.cut=!0,A.cupCam=d.wasPutt),
-     d.r.drop!=null&&d.i>d.r.drop+14&&(A.cupIn=!0),
      [t,n]=W_(A.prev),
-     i=A.cupIn?3.5:6,
+     i=6,
      r=30,
      o=7,
      a=mt(e.pin.x,de,e.pin.z);
@@ -10302,7 +10272,7 @@ function ay(s){
    }
   }
   else if(A.mode==="rest"){
-   if(t=A.cam.p.clone(),n=A.cam.l.clone(),i=.01,a=mt(l.pos.x,e.h(l.pos.x,l.pos.z),l.pos.z),o=26,l.holed&&A.shot&&!l.gaveUp&&A.t<A.hold)A.tap&&(playTap(s,h),A.cupCam||(A.cut=A.shot.cupCut?A.cut:!0,A.cupCam=!0)),[t,n]=W_(A.prev),
+   if(t=A.cam.p.clone(),n=A.cam.l.clone(),i=.01,a=mt(l.pos.x,e.h(l.pos.x,l.pos.z),l.pos.z),o=26,l.holed&&A.shot&&A.shot.r.result==="holed"&&A.t<A.hold)[t,n]=W_(A.prev),
     i=6,
     r=28,
     a=mt(e.pin.x,e.h(e.pin.x,e.pin.z),e.pin.z),
@@ -10824,7 +10794,7 @@ async function pA(){
  window.__NOLOOP||requestAnimationFrame(i),
   window.__ready=!0
 }
-window.__G={S:A,GF:on,update:ay,render:()=>Bm(),setQuality:hh,quality:bs,camera:Zt,scene:ht,renderer:Ht,pressShot:Eg,cpuFire:sy,launch:Cg,mkShot:oo,simulate:Zs,planShot:Cm,get HOLES(){return kn},COURSES,setCourse,pickCourse,startRound,applyRound,buildHole:Bf,buildScene:jf,setWind:zf,fwD,dn,cupDrop,tapIn,safeDrop,skyOf,Qt,balls:ti,plan_:p_,CLUBS:sn,startHole:gd,newRound:wg,setSky:Nm,T:eh};
+window.__G={S:A,GF:on,update:ay,render:()=>Bm(),setQuality:hh,quality:bs,camera:Zt,scene:ht,renderer:Ht,pressShot:Eg,cpuFire:sy,launch:Cg,mkShot:oo,simulate:Zs,planShot:Cm,get HOLES(){return kn},COURSES,setCourse,pickCourse,startRound,applyRound,buildHole:Bf,buildScene:jf,setWind:zf,fwD,dn,cupDrop,safeDrop,skyOf,Qt,balls:ti,plan_:p_,CLUBS:sn,startHole:gd,newRound:wg,setSky:Nm,T:eh};
 var ph=window.claude&&window.claude.hot,
  $_=s=>(window.__hotData=s||{},window.__hotData.sel&&Object.assign(A.sel,window.__hotData.sel),pA());
 Promise.resolve(ph&&ph.ready?new Promise(s=>ph.ready(e=>s($_(e)))):$_(ph&&ph.data)).catch(s=>{
