@@ -3,7 +3,7 @@
 <head><script>if(/[?&]en/.test(location.search))try{localStorage.setItem('goodshot.lang','en')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>굿샷! 그린 파티 v5.5</title>
+<title>굿샷! 그린 파티 v5.6</title>
 <meta name="claude:search" content="굿샷! 그린 파티는 브라우저에서 하는 3D 골프 게임이다. 머리가 큰 만화풍 골퍼를 골라 3클릭 샷 게이지로 숲, 바다, 협곡, 단풍 산의 네 골프장(각 18홀)을 9홀이나 18홀로 돌며 CPU 라이벌과 타수를 겨룬다. 바람, 그린 경사, 스핀, 캐디 조언, 클럽과 공 선택이 있다. 캐주얼 골프, 아케이드 골프 게임.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +53,7 @@ button{font-family:inherit;color:var(--tx);cursor:pointer}
 @media (max-width:760px){#optCourse{grid-template-columns:repeat(2,1fr)}#optCourse .opt img{aspect-ratio:2/1}#title{background:rgba(6,14,18,.5);align-items:flex-start}#logo{position:static}#title{flex-direction:column}#setup{margin:10px auto}}
 </style>
 <div id="title" class="hide">
-  <div id="logo"><span id="logoName">굿샷! <b>그린 파티</b></span><small>4 COURSES · 72 HOLES · v5.5</small></div>
+  <div id="logo"><span id="logoName">굿샷! <b>그린 파티</b></span><small>4 COURSES · 72 HOLES · v5.6</small></div>
   <div id="setup" class="glass">
     <h3>LANGUAGE</h3><div id="langs"></div>
     <h3>COURSE</h3><div class="opts" id="optCourse"></div>
@@ -192,6 +192,8 @@ body.hitting #caddie{opacity:0;transition:opacity .2s}
 @media (max-height:480px){#gaugeWrap{padding:42px 0 24px}#gauge{height:28px}#gCad{top:21px}#gRead{top:-4px;font-size:17px}#gHint{top:-2px}body #caddie,body #btns{bottom:120px}body.putting #caddie{max-width:25vw}}
 @media (min-width:1000px) and (min-height:600px){#bottom{width:min(1180px,calc(100% - 28px))}#gauge{height:40px}#gHint{font-size:15px}#caddie,#btns{bottom:154px}}
 #title,#title *{touch-action:pan-y}
+body #hud #caddie{bottom:var(--pb,206px)}
+@media (min-width:701px) and (max-width:760px) and (min-height:481px),(max-width:700px) and (min-height:481px) and (orientation:landscape){body.putting #caddie{left:auto;right:14px;max-width:min(250px,calc(100% - 140px))}}
 @media (max-width:760px){#title{justify-content:flex-start;padding-bottom:0}#setup{flex:none;margin-bottom:18px}#go{bottom:0}}
 @media (max-width:430px){#btnShot{font-size:16px;padding:12px 14px;min-width:0}#clubName{font-size:24px}}
 @media (max-height:480px){#title{align-items:flex-start;padding-bottom:0}#setup{margin-bottom:18px}#go{bottom:0;padding-bottom:8px}#caddie,#btns{bottom:120px}}
@@ -4093,7 +4095,7 @@ function Li(){
 var sn=[{n:"1W",d:230,l:15},{n:"3W",d:208,l:17},{n:"5W",d:192,l:19},{n:"3I",d:180,l:21},{n:"4I",d:169,l:23},{n:"5I",d:158,l:25},{n:"6I",d:147,l:27},{n:"7I",d:136,l:30},{n:"8I",d:124,l:33},{n:"9I",d:112,l:36},{n:"PW",d:98,l:41},{n:"SW",d:70,l:50}];
 sn.forEach(s=>s.loft=Ki(s.l));
 var En=.9144,
- pi=[8,15,30,60].map(s=>s/En),
+ pi=[4,8,15,30,60].map(s=>s/En),
  Ms=[{id:"haru",name:"하루",tag:"밸런스형",power:1,ctrl:1,spin:1,shirt:16739166,pants:3099243,hair:5913122,cap:16777215},{id:"danbi",name:"단비",tag:"정확도형",power:.95,ctrl:1.2,spin:1,shirt:5093631,pants:16777215,hair:2829114,cap:16767053},{id:"bawi",name:"바위",tag:"파워형",power:1.08,ctrl:.86,spin:.9,shirt:5751402,pants:3815994,hair:1973790,cap:14829629},{id:"luna",name:"루나",tag:"스핀형",power:.98,ctrl:1,spin:1.35,shirt:11566335,pants:16774084,hair:15909198,cap:16748487}],
  wm=[{name:"스탠다드",tag:"무난한 균형",dist:1,zone:1},{name:"파워 드라이브",tag:"비거리 +6% \xB7 임팩트 좁음",dist:1.06,zone:.82},{name:"컨트롤 마스터",tag:"비거리 −4% \xB7 임팩트 넓음",dist:.96,zone:1.25}],
  Am=[{name:"스탠다드 볼",tag:"기본",dist:1,spin:1,col:16777215},{name:"장타 볼",tag:"비거리 +3% \xB7 스핀 약함",dist:1.03,spin:.7,col:16769357},{name:"스핀 볼",tag:"스핀 강함 \xB7 비거리 −2%",dist:.98,spin:1.35,col:16752331}],
@@ -9682,6 +9684,10 @@ function tallCam(H,b,f,p,m,fov){
  let F=et((innerHeight-326)/innerHeight,.42,.66),T=Math.tan(fov*Math.PI/360),pit=Math.atan2(y-m-.03,D)-Math.atan((2*F-1)*T);
  return[mt(x,y,z),mt(x+f.x*40,y-Math.tan(pit)*40,z+f.z*40)]
 }
+function panelTop(){
+ let b=ne("bottom").offsetTop;
+ b&&(b=innerHeight-b+8)!==panelTop.v&&document.body.style.setProperty("--pb",(panelTop.v=b)+"px")
+}
 function grassAt(x,z){return A.H?A.H.h(x,z):0}
 function grassUp(h,x,z){return lt(h(x-.12,z)-h(x+.12,z),.24,h(x,z-.12)-h(x,z+.12)).normalize()}
 /* soft contact shadows under shoes and balls, so that nothing seems to hover */
@@ -9874,10 +9880,11 @@ var sA=.5,
 function ny(s){
  let e=A.gauge;
  if(e.stage===1){
-  let t=(s-e.t0)/1e3*sA;
+  let t=(s-e.t0)/1e3*(A.putt&&A.pr<2?A.pr?.42:.4:sA);
   return t<=1?t:2-t
  }
- return e.power-(s-e.t1)/1e3*rA
+ /* putts: the way back to the white line takes at least about .9 s */
+ return e.power-(s-e.t1)/1e3*(A.putt&&A.pr<2?et(e.power/.9,.25,A.pr?.5:.42):rA)
 }
 function Eg(){
  let s=performance.now();
@@ -9941,7 +9948,7 @@ function Cg(s,e,t){
  let n=A.players[A.cur];
  s.rec=!0,
   A.prev={x:n.pos.x,z:n.pos.z},
-  A.shot={o:s,q:e,r:null,i:0,evi:0,launched:!1,wasPutt:!!s.putt,top:n.g.u,power:t??1,land:null},
+  A.shot={o:s,q:e,r:null,i:0,evi:0,launched:!1,wasPutt:!!s.putt,top:n.g.u,power:(t??1)*(s.putt&&!A.pr?.5:1),land:null},
   A.mode="swing",
   A.t=0,
   fd(!1),
@@ -10167,13 +10174,13 @@ function ay(s){
       ne("gRead").textContent=`${Ba(T)} \xB7 ${Math.round(v*100)}%`
      }
      let C=1-Math.exp(-s*7);
-     A.putt?(c.u=1,c.power=yt(c.power>1?0:c.power,v,C)):c.u=yt(c.u,(.3+.7*v)*jn(0,.1,v),C)
+     A.putt?(c.u=1,c.power=yt(c.power>1?0:c.power,v*(A.pr?1:.5),C)):c.u=yt(c.u,(.3+.7*v)*jn(0,.1,v),C)
     }
    }
    if(A.mode==="cpuwait"){
     let d=jn(.5,1.5,A.t),
      _=A.plan.p*d;
-    A.putt?(c.u=1,c.power=_):c.u=(.3+.7*A.plan.p)*d,
+    A.putt?(c.u=1,c.power=_*(A.pr?1:.5)):c.u=(.3+.7*A.plan.p)*d,
      A.t>1.75&&sy()
    }
    if(!l.cpu&&A.mode!=="cpuwait"){
@@ -10229,7 +10236,7 @@ function ay(s){
      r=46,
      a=n.clone()
    }
-   else A.putt?(t=mt(l.pos.x-f.x*3.3+p.x*.5,m+1.25,l.pos.z-f.z*3.3+p.z*.5),n=mt(l.pos.x+f.x*12+p.x*.3,m-2.6,l.pos.z+f.z*12+p.z*.3),i=5,o=8):innerHeight>innerWidth*1.2?([t,n]=tallCam(e,l.pos,f,p,m,r),i=5,o=12):(t=mt(l.pos.x-f.x*4.3+p.x*.55,m+1.55,l.pos.z-f.z*4.3+p.z*.55),n=mt(l.pos.x+f.x*40+p.x*.55,m-5.4,l.pos.z+f.z*40+p.z*.55),i=5,o=12)
+   else A.putt?(t=mt(l.pos.x-f.x*3.3+p.x*.5,m+1.25,l.pos.z-f.z*3.3+p.z*.5),n=mt(l.pos.x+f.x*12+p.x*.3,m-2.6,l.pos.z+f.z*12+p.z*.3),i=5,o=8):innerHeight>innerWidth*1.2||innerWidth<=760&&innerHeight>480?([t,n]=tallCam(e,l.pos,f,p,m,r),i=5,o=12):(t=mt(l.pos.x-f.x*4.3+p.x*.55,m+1.55,l.pos.z-f.z*4.3+p.z*.55),n=mt(l.pos.x+f.x*40+p.x*.55,m-5.4,l.pos.z+f.z*40+p.z*.55),i=5,o=12)
   }
   else if(A.mode==="swing"||A.mode==="ball"){
    let d=A.shot,
@@ -10495,7 +10502,7 @@ function ay(s){
   let c=Math.max(1,Zt.position.distanceTo(l.position)/11*(Zt.fov/42));
   l.scale.setScalar(l.position.y<e.h(e.pin.x,e.pin.z)&&rn(l.position,e.pin)<CUP_R?1:c),
   shadeBall(e,l)
- }),Qt.pole&&flagFade(),groundPads(),document.body.classList.toggle("putting",!!A.putt),document.body.classList.toggle("hitting",A.mode==="gauge"||A.mode==="swing"),cupView(),Om(e,A.time,s,a||A.cam.l,o),tr){
+ }),Qt.pole&&flagFade(),groundPads(),panelTop(),document.body.classList.toggle("putting",!!A.putt),document.body.classList.toggle("hitting",A.mode==="gauge"||A.mode==="swing"),cupView(),Om(e,A.time,s,a||A.cam.l,o),tr){
   tr.t+=s;
   let l=_h.attributes.position.array,
    c=tr.v;
